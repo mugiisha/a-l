@@ -6,17 +6,17 @@
 /* Each chapter keeps its normal document position. Its last screen stays
    pinned while the next opaque chapter covers it. */
 @media (prefers-reduced-motion: no-preference) {
-  .chapter-slot { position: relative; margin-bottom: -100svh; pointer-events: none; }
-  .chapter-slot:not(:last-child)::after { content: ""; display: block; height: 100svh; }
-  .chapter-slot > section { position: sticky; top: min(0px, calc(100svh - var(--chapter-height))); pointer-events: auto; min-height: 100svh; }
+  .chapter-slot { position: relative; margin-bottom: calc(0px - var(--page-height)); pointer-events: none; }
+  .chapter-slot:not(:last-child)::after { content: ""; display: block; height: var(--page-height); }
+  .chapter-slot > section { position: sticky; top: min(var(--nav-height), calc(100svh - var(--chapter-height))); pointer-events: auto; min-height: var(--page-height); }
   .chapter-slot > :is(.spread, #details, .columns) { background-color: var(--ivory); }
   footer { position: relative; }
 }
 @media (prefers-reduced-motion: no-preference) { .chapter-slot:last-child { padding-bottom: 0; margin-bottom: 0; } }
 /* Black campaign edition */
-:root{--ivory:#000;--ink:#f2f1ec;--line:#353535;--navy:#000;color-scheme:dark}
+:root{--nav-height:72px;--page-height:calc(100svh - var(--nav-height));--ivory:#000;--ink:#f2f1ec;--line:#353535;--navy:#000;color-scheme:dark}
 body,.signature,.story,footer{background:#000;color:#f2f1ec}
-header{padding:0 4%;height:72px;border:0;background:linear-gradient(#000c,transparent)}
+header{padding:0 4%;height:var(--nav-height);border:0;background:linear-gradient(#000c,transparent)}
 header .brand{position:absolute;left:50%;top:0;transform:translateX(-50%);padding:12px 48px 15px;background:#131313;clip-path:polygon(0 0,100% 0,89% 82%,84% 100%,16% 100%,11% 82%);z-index:1}
 header .brand img{width:88px}header nav{width:100%;align-items:center;justify-content:space-between}header nav div{display:flex;align-items:center;gap:24px}
 header nav a,header #play{font:650 10px Manrope,sans-serif;letter-spacing:.12em;text-transform:uppercase}
@@ -24,13 +24,14 @@ header #play{position:static;border:0;background:none;padding:10px 0}
 .pill,.button{border-radius:40px;background:#fff;color:#111}.pill{padding:10px 20px}
 .hero{align-items:flex-start;justify-content:center;text-align:center;padding:clamp(105px,15vh,190px) 5% 5%}.hero article{max-width:720px}.hero h1{max-width:none;font:300 clamp(62px,7vw,118px)/.99 Manrope,Arial,sans-serif;letter-spacing:-.065em;text-transform:uppercase}.hero h1 i{font-weight:250}.hero p{margin:18px auto;font-size:14px}.shade{background:linear-gradient(180deg,#000a,#0006 48%,#0002)}
 .story{padding-left:0}.story>img{width:100%;max-height:74svh;object-fit:contain;object-position:left bottom}.story blockquote{margin:26px 0;font:italic 400 clamp(26px,3vw,46px)/1.18 Cormorant,serif;color:#d3bd96}.story p{color:#cececa}.collection-spread>img{height:70svh;object-fit:contain;transform:rotate(-9deg)}.button:disabled{color:#171717}input,textarea{border-color:#777}
-@media(max-width:850px){header{height:64px;justify-content:space-between}header .brand{position:static;transform:none;clip-path:none;background:none;padding:0}header .brand img{width:72px}#menu{width:44px;height:44px;display:grid;align-content:center;justify-items:end;gap:5px}#menu span{height:1px;width:24px;background:white}header nav{background:#090909;border-block:1px solid #333}header nav.open{display:grid;gap:18px}header nav div{flex-wrap:wrap;gap:18px}.story{padding-left:7%}}
+@media(max-width:850px){:root{--nav-height:64px}header{justify-content:space-between}header .brand{position:static;transform:none;clip-path:none;background:none;padding:0}header .brand img{width:72px}#menu{width:44px;height:44px;display:grid;align-content:center;justify-items:end;gap:5px}#menu span{height:1px;width:24px;background:white}header nav{background:#090909;border-block:1px solid #333}header nav.open{display:grid;gap:18px}header nav div{flex-wrap:wrap;gap:18px}.story{padding-left:7%}}
 @media(max-width:620px){.story>img{max-height:40svh;object-position:left center}.hero{padding-top:15vh}.hero p{max-width:29ch}.collection-spread>img{height:52svh}}
 @media(max-width:620px){.collection-spread>img{width:80%;justify-self:center;transform:rotate(-6deg)}}
 
-/* Reveal the masthead when the reader reverses direction. */
-header{position:fixed;background:linear-gradient(#070707f2,#080808d9);transition:transform .24s ease-out}
-header.header-away:not(:has(:focus-visible)):not(:has(.open)){transform:translateY(-102%)}
+/* The fixed masthead reserves the same space for sections and anchor links. */
+html { scroll-padding-top: var(--nav-height); }
+header { position: fixed; background: #080808; }
+main:has(> .hero), main:has(> .chapter-slot) { padding-top: var(--nav-height); }
 header .brand img{width:106px}
 .hero{align-items:center;justify-content:center;padding:72px 4%}
 .hero article{width:100%;max-width:1500px;text-align:center}
@@ -57,6 +58,7 @@ header nav { width: auto; margin-left: auto; }
   background: #000;
   padding-inline: 8%;
 }
+.hero { height: var(--page-height); min-height: min(580px, var(--page-height)); }
 .hero article { text-align: left; }
 .hero h1 { font-size: clamp(42px, 4.6vw, 84px); }
 .hero h1 i { display: block; color: #d3b176; }
@@ -86,7 +88,7 @@ header nav { width: auto; margin-left: auto; }
     grid-template-columns: 1fr;
     grid-template-rows: auto minmax(0, 1fr);
     align-items: center;
-    padding: 100px 7% 28px;
+    padding: 34px 7% 28px;
     gap: 18px;
   }
   .hero h1 { font-size: clamp(30px, 7.1vw, 44px); }
@@ -100,11 +102,11 @@ header nav { width: auto; margin-left: auto; }
 .hero h1 i { margin-top: .18em; }
 .hero .button { margin-top: clamp(20px, 3vw, 38px); padding: 17px 32px; font-size: 16px; background: #fff; color: #111; }
 #story {
-  height: 100svh;
+  height: var(--page-height);
   grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr);
   grid-template-rows: minmax(0, 1fr);
   gap: 6%;
-  padding: clamp(74px, 9svh, 100px) 8% clamp(20px, 4svh, 54px);
+  padding: clamp(18px, 3svh, 40px) 8% clamp(20px, 4svh, 54px);
 }
 .heritage-intro img { display: block; max-width: 100%; max-height: 29svh; object-fit: contain; }
 .heritage-intro blockquote { margin-block: 14px 20px; }
@@ -164,7 +166,7 @@ header nav { width: auto; margin-left: auto; }
 @media (max-width:620px) {
   #story {
     grid-template-columns: minmax(0, .25fr) minmax(0, 1fr);
-    gap: 12px; padding: 72px 5% 16px;
+    gap: 12px; padding: 16px 5%;
   }
   .heritage-intro h2 { font-size: 38px; }
   .heritage-intro blockquote { font-size: 23px; }

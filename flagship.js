@@ -80,15 +80,6 @@ if('IntersectionObserver' in window){
  document.querySelectorAll('.spread article,.story article,.hero-photo').forEach(el=>reveal.observe(el));
 }
 
-const masthead=document.querySelector('header');
-let previousScroll=Math.max(0,window.scrollY);
-window.addEventListener('scroll',()=>{
- const current=Math.max(0,window.scrollY);
- if(current>masthead.offsetHeight && Math.abs(current-previousScroll)<6)return;
- masthead.classList.toggle('header-away',current>masthead.offsetHeight && current>previousScroll);
- previousScroll=current;
-},{passive:true});
-
 for (const icon of document.querySelectorAll('[data-platform]')) {
   const url = socialProfiles[icon.dataset.platform];
   if (!url) continue;
