@@ -98,6 +98,7 @@ header nav { width: auto; margin-left: auto; }
 .hero-photo .studio-watch { display: block; margin: auto; }
 .hero h1 { letter-spacing: -.025em; word-spacing: .075em; line-height: 1.13; }
 .hero h1 i { margin-top: .18em; }
+.hero .button { margin-top: clamp(20px, 3vw, 38px); padding: 17px 32px; font-size: 16px; background: #fff; color: #111; }
 #story {
   height: 100svh;
   grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr);
