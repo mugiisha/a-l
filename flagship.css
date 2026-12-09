@@ -119,8 +119,8 @@ header nav { width: auto; margin-left: auto; }
   padding-right: 10px;
 }
 #story p { max-width: 66ch; font-size: clamp(14px, 1.1vw, 17px); line-height: 1.55; margin: 0 0 .85em; }
-#story .signed-ending { white-space: nowrap; }
-#story .sign { display: inline-block; width: 70px; height: auto; margin: 0 0 0 .3em; vertical-align: middle; }
+#story .signed-ending { break-inside: avoid; }
+#story .sign { display: block; width: 140px; max-width: 100%; height: auto; margin: 8px 0 0; }
 .model-list { list-style: none; padding: 0; margin: 0; }
 .model-list img { display: block; width: 100%; height: min(48svh, 470px); object-fit: contain; }
 .model-list li > div {
@@ -198,7 +198,7 @@ header nav { width: auto; margin-left: auto; }
   #story { grid-template-columns: minmax(0,1fr); padding: 14px 6%; }
   #story .heritage-cow { display: none; }
   #story article { display: grid; grid-template-rows: auto minmax(0,1fr) auto; align-self: stretch; overflow: visible; padding: 0; }
-  #heritage-copy { align-self: start; min-height: 0; height: var(--story-height, 100%); column-width: 100vw; column-gap: 24px; column-fill: auto; overflow: hidden; }
+  #heritage-copy { align-self: start; min-height: 0; height: 100%; column-width: 100vw; column-gap: 24px; column-fill: auto; overflow: hidden; }
   #story p { max-width: none; orphans: 2; widows: 2; }
   .story-pages { display: flex; align-items: center; justify-content: end; gap: 12px; font-size: 13px; }
   .story-pages button { min-width: 44px; height: 44px; border: 1px solid var(--line); background: transparent; color: #d3bd96; border-radius: 50%; display: grid; place-items: center; }

@@ -174,7 +174,6 @@ if (copy) {
   }
 
   function layoutPages() {
-    copy.style.removeProperty('--story-height');
     controls.hidden = true;
     if (!mobile.matches) {
       copy.scrollLeft = 0;
@@ -190,17 +189,6 @@ if (copy) {
     }
     controls.hidden = false;
     count = pageCount();
-    // Find the shortest column height that still fits the same number of pages.
-    // This distributes the existing text across pages without shrinking the type.
-    let low = 1;
-    let high = copy.clientHeight;
-    while (low < high) {
-      const mid = Math.floor((low + high) / 2);
-      copy.style.setProperty('--story-height', mid + 'px');
-      if (pageCount() > count) low = mid + 1;
-      else high = mid;
-    }
-    copy.style.setProperty('--story-height', high + 'px');
     showPage(page);
   }
 
