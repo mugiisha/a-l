@@ -93,57 +93,94 @@ for (const icon of document.querySelectorAll('[data-platform]')) {
 const verificationLink = document.querySelector('#verify-watch');
 if (verificationLink && verificationUrl) verificationLink.href = verificationUrl;
 
-// Pin the deck through a reading interval, a half-card swap, and the final landing.
-const deck = document.querySelector('.spec-deck');
-if (deck) {
-  const stage = deck.querySelector('.card-stage');
-  const cards = Array.from(stage.children);
-  const headings = cards.map(card => card.querySelector('h2'));
-  let peek = 0;
-  let height, pinTop, hold, swap;
+const stage = document.querySelector('.card-stage');
+if (stage) {
+  const buttons = Array.from(stage.querySelectorAll('h2 button'));
+  const cards = buttons.map(button => button.closest('.spec-card'));
+  const panels = buttons.map(button => document.getElementById(button.getAttribute('aria-controls')));
 
-  function positionCards() {
-    if (!deck.classList.contains('is-stacked')) return;
-    const distance = Math.max(0, pinTop - deck.getBoundingClientRect().top);
-    const step = hold + swap;
-    const current = Math.min(cards.length - 1, Math.floor(distance / step));
-    const fraction = Math.max(0, Math.min(1, (distance - current * step - hold) / swap));
-    const eased = fraction * fraction * (3 - 2 * fraction);
+  // Use the larger specification card as the reading area for all three cards.
+  function measureCards() {
+    const headingHeights = buttons.map((button, index) =>
+      button.offsetHeight + 2 * cards[index].clientTop);
+    const heights = panels.slice(0, 2).map((panel, index) =>
+      headingHeights[index] + panel.scrollHeight);
+    stage.style.setProperty('--active-card-height', Math.ceil(Math.max(...heights)) + 'px');
+    cards.forEach((card, index) => card.style.setProperty('--closed-height', headingHeights[index] + 'px'));
+  }
 
-    cards.forEach((card, index) => {
-      const ahead = index - current;
-      let offset = 0;
-      if (ahead === 1) offset = height * (1 - eased);
-      if (ahead > 1) offset = height + (ahead - 1 - eased) * peek;
-      card.style.setProperty('--entry-offset', offset + 'px');
-      card.inert = ahead !== 0;
+  function activate(selected) {
+    buttons.forEach((button, index) => {
+      const active = button === selected;
+      cards[index].classList.toggle('is-active', active);
+      button.setAttribute('aria-expanded', String(active));
+      panels[index].inert = !active;
     });
   }
+  measureCards();
+  activate(buttons[0]);
+  stage.classList.add('interactive');
+  buttons.forEach(button => button.addEventListener('click', () => activate(button)));
+  const cardWidths = new ResizeObserver(measureCards);
+  buttons.forEach(button => cardWidths.observe(button));
+  document.fonts.ready.then(measureCards);
+  measureCards();
+}
 
-  function sizeCards() {
-    pinTop = parseFloat(getComputedStyle(deck.closest('.watch-sheet')).paddingTop);
-    height = Math.max(...cards.map(card => card.offsetHeight));
-    // Measure through the heading's last line, including the card's top padding.
-    peek = Math.ceil(Math.max(...headings.slice(1).map((heading, i) =>
-      heading.getBoundingClientRect().bottom - cards[i + 1].getBoundingClientRect().top
-    ))) + 8;
-    const previewHeight = peek * (cards.length - 1);
-    hold = height * .32;
-    swap = height * .5;
-    const fits = !reduce.matches && height + pinTop + previewHeight <= window.innerHeight;
-    deck.classList.toggle('is-stacked', fits);
-    deck.style.setProperty('--preview-height', previewHeight + 'px');
-    deck.style.setProperty('--swap-distance', ((cards.length - 1) * (hold + swap) + hold) + 'px');
-    deck.parentElement.style.setProperty('--card-height', height + 'px');
-    if (fits) positionCards();
-    else cards.forEach(card => { card.inert = false; });
+const photos = document.querySelector('#watch-photos');
+if (photos) {
+  const controls = document.querySelector('.gallery-controls');
+  const [previous, next] = controls.querySelectorAll('button');
+  const count = photos.children.length;
+  let index = 0;
+  function syncGallery() {
+    index = Math.round(photos.scrollLeft / photos.clientWidth);
+    previous.disabled = index === 0;
+    next.disabled = index === count - 1;
+    controls.querySelector('span').textContent = (index + 1) + ' / ' + count;
   }
+  function move(direction) {
+    const target = Math.max(0, Math.min(count - 1, index + direction));
+    photos.scrollTo({left: target * photos.clientWidth, behavior: reduce.matches ? 'instant' : 'smooth'});
+  }
+  previous.onclick = () => move(-1);
+  next.onclick = () => move(1);
+  photos.addEventListener('scroll', syncGallery, {passive:true});
+  photos.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    move(event.key === 'ArrowRight' ? 1 : -1);
+  });
+  new ResizeObserver(syncGallery).observe(photos);
+  syncGallery();
+}
 
-  const cardSizes = new ResizeObserver(sizeCards);
-  cards.forEach(card => cardSizes.observe(card));
-  headings.forEach(heading => cardSizes.observe(heading));
-  window.addEventListener('scroll', positionCards, {passive:true});
-  window.addEventListener('resize', sizeCards);
-  reduce.addEventListener('change', sizeCards);
-  sizeCards();
+const copy = document.querySelector('#heritage-copy');
+if (copy) {
+  const mobile = matchMedia('(max-width:850px)');
+  const controls = document.querySelector('.story-pages');
+  const [previous, next] = controls.querySelectorAll('button');
+  const label = controls.querySelector('span');
+  let page = 0;
+  function layoutPages() {
+    if (!mobile.matches) {
+      controls.hidden = true;
+      copy.scrollLeft = 0;
+      page = 0;
+      return;
+    }
+    const stride = copy.clientWidth + parseFloat(getComputedStyle(copy).columnGap);
+    const count = Math.max(1, Math.round((copy.scrollWidth - copy.clientWidth) / stride) + 1);
+    controls.hidden = count === 1;
+    page = Math.min(count - 1, Math.max(0, page));
+    copy.scrollLeft = page * stride;
+    label.textContent = (page + 1) + ' / ' + count;
+    previous.disabled = page === 0;
+    next.disabled = page === count - 1;
+  }
+  previous.onclick = () => { page--; layoutPages(); };
+  next.onclick = () => { page++; layoutPages(); };
+  new ResizeObserver(layoutPages).observe(copy);
+  mobile.addEventListener('change', layoutPages);
+  document.fonts.ready.then(layoutPages);
 }
