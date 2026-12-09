@@ -198,10 +198,13 @@ header nav { width: auto; margin-left: auto; }
   #story { grid-template-columns: minmax(0,1fr); padding: 14px 6%; }
   #story .heritage-cow { display: none; }
   #story article { display: grid; grid-template-rows: auto minmax(0,1fr) auto; align-self: stretch; overflow: visible; padding: 0; }
-  #heritage-copy { min-height: 0; height: 100%; column-width: 100vw; column-gap: 24px; column-fill: auto; overflow: hidden; }
+  #heritage-copy { align-self: start; min-height: 0; height: var(--story-height, 100%); column-width: 100vw; column-gap: 24px; column-fill: auto; overflow: hidden; }
   #story p { max-width: none; orphans: 2; widows: 2; }
   .story-pages { display: flex; align-items: center; justify-content: end; gap: 12px; font-size: 13px; }
-  .story-pages button { min-width: 44px; height: 44px; border: 1px solid var(--line); background: transparent; color: inherit; }
+  .story-pages button { min-width: 44px; height: 44px; border: 1px solid var(--line); background: transparent; color: #d3bd96; border-radius: 50%; display: grid; place-items: center; }
+  .story-pages button:disabled { opacity: .35; }
+  .story-pages svg { width: 20px; height: 20px; }
+  .story-pages span { min-width: 4ch; text-align: center; font-variant-numeric: tabular-nums; }
 }
 @media (max-width:620px) {
   .sheet-portrait { padding-right: 0; }

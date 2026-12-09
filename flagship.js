@@ -162,25 +162,51 @@ if (copy) {
   const [previous, next] = controls.querySelectorAll('button');
   const label = controls.querySelector('span');
   let page = 0;
-  function layoutPages() {
-    if (!mobile.matches) {
-      controls.hidden = true;
-      copy.scrollLeft = 0;
-      page = 0;
-      return;
-    }
-    const stride = copy.clientWidth + parseFloat(getComputedStyle(copy).columnGap);
-    const count = Math.max(1, Math.round((copy.scrollWidth - copy.clientWidth) / stride) + 1);
-    controls.hidden = count === 1;
-    page = Math.min(count - 1, Math.max(0, page));
+  let count = 1;
+  let stride = 0;
+
+  function showPage(index) {
+    page = Math.max(0, Math.min(count - 1, index));
     copy.scrollLeft = page * stride;
     label.textContent = (page + 1) + ' / ' + count;
     previous.disabled = page === 0;
     next.disabled = page === count - 1;
   }
-  previous.onclick = () => { page--; layoutPages(); };
-  next.onclick = () => { page++; layoutPages(); };
-  new ResizeObserver(layoutPages).observe(copy);
+
+  function layoutPages() {
+    copy.style.removeProperty('--story-height');
+    controls.hidden = true;
+    if (!mobile.matches) {
+      copy.scrollLeft = 0;
+      page = 0;
+      return;
+    }
+    stride = copy.clientWidth + parseFloat(getComputedStyle(copy).columnGap);
+    const pageCount = () => Math.round((copy.scrollWidth - copy.clientWidth) / stride) + 1;
+    if (pageCount() === 1) {
+      count = 1;
+      showPage(0);
+      return;
+    }
+    controls.hidden = false;
+    count = pageCount();
+    // Find the shortest column height that still fits the same number of pages.
+    // This distributes the existing text across pages without shrinking the type.
+    let low = 1;
+    let high = copy.clientHeight;
+    while (low < high) {
+      const mid = Math.floor((low + high) / 2);
+      copy.style.setProperty('--story-height', mid + 'px');
+      if (pageCount() > count) low = mid + 1;
+      else high = mid;
+    }
+    copy.style.setProperty('--story-height', high + 'px');
+    showPage(page);
+  }
+
+  previous.onclick = () => showPage(page - 1);
+  next.onclick = () => showPage(page + 1);
+  new ResizeObserver(layoutPages).observe(copy.parentElement);
   mobile.addEventListener('change', layoutPages);
   document.fonts.ready.then(layoutPages);
 }
